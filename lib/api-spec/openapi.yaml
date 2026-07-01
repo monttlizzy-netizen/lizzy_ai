@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: English With Lizzy API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: resources
+    description: Generated teaching resources
+  - name: generate
+    description: AI resource generation
+  - name: dashboard
+    description: Dashboard and analytics
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,164 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /resources:
+    get:
+      operationId: listResources
+      tags: [resources]
+      summary: List all saved resources
+      parameters:
+        - name: resourceType
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+    post:
+      operationId: createResource
+      tags: [resources]
+      summary: Save a generated resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceInput"
+      responses:
+        "201":
+          description: Created resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /resources/{id}:
+    get:
+      operationId: getResource
+      tags: [resources]
+      summary: Get a single resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+        "404":
+          description: Not found
+
+    delete:
+      operationId: deleteResource
+      tags: [resources]
+      summary: Delete a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /generate:
+    post:
+      operationId: generateResource
+      tags: [generate]
+      summary: Generate a teaching resource using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateInput"
+      responses:
+        "200":
+          description: Generated resource content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedContent"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentResources
+      tags: [dashboard]
+      summary: Get most recently generated resources
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Recent resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /dashboard/by-type:
+    get:
+      operationId: getResourcesByType
+      tags: [dashboard]
+      summary: Get resource counts grouped by type
+      responses:
+        "200":
+          description: Resource counts by type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResourceTypeCount"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +199,160 @@ components:
       required:
         - status
 
+    Resource:
+      type: object
+      required: [id, title, resourceType, curriculum, grade, topic, createdAt, content]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        resourceType:
+          type: string
+        curriculum:
+          type: string
+        grade:
+          type: string
+        studentAge:
+          type: ["string", "null"]
+        englishLevel:
+          type: ["string", "null"]
+        topic:
+          type: string
+        lessonDuration:
+          type: ["string", "null"]
+        specialInstructions:
+          type: ["string", "null"]
+        content:
+          $ref: "#/components/schemas/GeneratedContent"
+        createdAt:
+          type: string
+          format: date-time
+
+    ResourceInput:
+      type: object
+      required: [title, resourceType, curriculum, grade, topic, content]
+      properties:
+        title:
+          type: string
+        resourceType:
+          type: string
+        curriculum:
+          type: string
+        grade:
+          type: string
+        studentAge:
+          type: string
+        englishLevel:
+          type: string
+        topic:
+          type: string
+        lessonDuration:
+          type: string
+        specialInstructions:
+          type: string
+        content:
+          $ref: "#/components/schemas/GeneratedContent"
+
+    GenerateInput:
+      type: object
+      required: [resourceType, curriculum, grade, topic]
+      properties:
+        resourceType:
+          type: string
+          enum: [Worksheet, "Lesson Plan", Quiz, "Reading Passage", "Vocabulary List"]
+        curriculum:
+          type: string
+          enum: ["South African CAPS", ESL, EFL, "General English", "Cambridge English", Homeschool]
+        grade:
+          type: string
+        studentAge:
+          type: string
+        englishLevel:
+          type: string
+        topic:
+          type: string
+        lessonDuration:
+          type: string
+        specialInstructions:
+          type: string
+
+    GeneratedContent:
+      type: object
+      required: [title, objectives, teacherNotes, activities, vocabulary, assessment, homework]
+      properties:
+        title:
+          type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        teacherNotes:
+          type: string
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+        vocabulary:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabItem"
+        assessment:
+          type: string
+        homework:
+          type: string
+
+    Activity:
+      type: object
+      required: [title, description, instructions]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        instructions:
+          type: array
+          items:
+            type: string
+        duration:
+          type: ["string", "null"]
+
+    VocabItem:
+      type: object
+      required: [word, definition]
+      properties:
+        word:
+          type: string
+        definition:
+          type: string
+        example:
+          type: ["string", "null"]
+
+    DashboardStats:
+      type: object
+      required: [totalResources, thisWeek, thisMonth, mostUsedType]
+      properties:
+        totalResources:
+          type: integer
+        thisWeek:
+          type: integer
+        thisMonth:
+          type: integer
+        mostUsedType:
+          type: ["string", "null"]
+
+    ResourceTypeCount:
+      type: object
+      required: [resourceType, count]
+      properties:
+        resourceType:
+          type: string
+        count:
+          type: integer
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

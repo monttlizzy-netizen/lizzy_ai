@@ -1,0 +1,266 @@
+MASTER PROMPT – VERSION 1
+
+I want you to build a professional, modern AI-powered web application called English With Lizzy™.
+
+This is a SaaS platform designed for teachers, tutors, homeschool parents and English language educators around the world.
+
+The application must feel like a premium education technology product similar in quality to Canva, Notion or Grammarly.
+
+Overall Goal
+
+Create the foundation of an AI teaching assistant that helps teachers generate professional educational resources in seconds.
+
+The application should be clean, beautiful, modern, responsive and production-ready.
+
+Branding
+
+Business name:
+
+English With Lizzy™
+
+AI assistant:
+
+Lizzy AI™
+
+Colour palette:
+
+Navy Blue
+Teal
+White
+Gold accents
+
+Style:
+
+Modern
+
+Premium
+
+Friendly
+
+Minimal
+
+Professional
+
+Rounded corners
+
+Soft shadows
+
+Excellent typography
+
+Smooth animations
+
+Mobile-first responsive design
+
+Homepage
+
+Create a beautiful landing page with:
+
+Hero section
+
+Headline:
+
+"Create Professional Teaching Resources in Seconds"
+
+Subheading:
+
+"Powered by Lizzy AI™ for teachers, tutors and homeschool educators."
+
+Buttons:
+
+Get Started
+
+Learn More
+
+Navigation bar:
+
+Home
+
+Features
+
+Resources
+
+Pricing
+
+About
+
+Contact
+
+Login
+
+Sign Up
+
+Below the hero section include feature cards for:
+
+AI Worksheet Generator
+
+AI Lesson Planner
+
+AI Quiz Generator
+
+AI Reading Passage Generator
+
+AI Vocabulary Generator
+
+Display beautiful education-themed illustrations and subtle animations.
+
+User Accounts
+
+Create authentication pages:
+
+Login
+
+Register
+
+Forgot Password
+
+After login the user must arrive at a professional dashboard.
+
+Dashboard
+
+Modern dashboard with sidebar.
+
+Menu:
+
+Dashboard
+
+Generate Resource
+
+My Resources
+
+History
+
+Settings
+
+Upgrade
+
+Marketplace (Coming Soon)
+
+Certificates (Coming Soon)
+
+Adventure Box™ (Coming Soon)
+
+AI Generator
+
+Allow the teacher to choose:
+
+Curriculum
+
+Resource Type
+
+Grade
+
+Student Age
+
+English Level
+
+Topic
+
+Lesson Duration
+
+Special Instructions
+
+Curriculum options:
+
+South African CAPS
+
+ESL
+
+EFL
+
+General English
+
+Cambridge English
+
+Homeschool
+
+Resource Types:
+
+Worksheet
+
+Lesson Plan
+
+Quiz
+
+Reading Passage
+
+Vocabulary List
+
+AI Output
+
+Display the generated resource beautifully.
+
+Include:
+
+Title
+
+Objectives
+
+Teacher Notes
+
+Activities
+
+Vocabulary
+
+Assessment
+
+Homework
+
+Buttons:
+
+Copy
+
+Print
+
+Download PDF
+
+Save
+
+Marketplace
+
+Create a Marketplace page but display:
+
+"Coming Soon"
+
+This page will eventually sell premium teaching resources.
+
+Technology
+
+Use modern web technologies.
+
+Keep the code clean and well organised.
+
+Create reusable components.
+
+Use responsive layouts.
+
+Include dark mode support.
+
+Future Expansion
+
+Structure the application so it can later support:
+
+AI Flashcards
+
+AI Certificates
+
+AI Classroom Games
+
+AI Report Comments
+
+AI Rubric Generator
+
+AI Behaviour Reports
+
+AI Parent Letters
+
+AI PowerPoint Generator
+
+Do not build these yet.
+
+Simply prepare the application so they can be added later.
+
+Final Goal
+
+Build a polished MVP that looks like a real commercial product instead of a prototype.
+
+Focus on excellent user experience, clean architecture and beautiful design.

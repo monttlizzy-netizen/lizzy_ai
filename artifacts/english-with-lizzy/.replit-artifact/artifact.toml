@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "English With Lizzy™"
+version = "1.0.0"
+id = "artifacts/english-with-lizzy"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21548
+
+[services.development]
+run = "pnpm --filter @workspace/english-with-lizzy run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/english-with-lizzy", "run", "build" ]
+publicDir = "artifacts/english-with-lizzy/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21548"
+BASE_PATH = "/"
