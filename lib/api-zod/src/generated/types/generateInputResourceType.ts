@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type GenerateInputResourceType = typeof GenerateInputResourceType[keyof typeof GenerateInputResourceType];
@@ -15,4 +15,13 @@ export const GenerateInputResourceType = {
   Quiz: 'Quiz',
   Reading_Passage: 'Reading Passage',
   Vocabulary_List: 'Vocabulary List',
+  Flashcards: 'Flashcards',
+  Certificate: 'Certificate',
+  Classroom_Game: 'Classroom Game',
+  Homework_Assignment: 'Homework Assignment',
+  Assessment: 'Assessment',
+  Rubric: 'Rubric',
+  Report_Comments: 'Report Comments',
+  Parent_Letter: 'Parent Letter',
+  Classroom_Poster: 'Classroom Poster',
 } as const;

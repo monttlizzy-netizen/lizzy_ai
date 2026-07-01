@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, jsonb, boolean, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -14,9 +14,12 @@ export const resourcesTable = pgTable("resources", {
   lessonDuration: text("lesson_duration"),
   specialInstructions: text("special_instructions"),
   content: jsonb("content").notNull(),
+  isFavourite: boolean("is_favourite").default(false).notNull(),
+  folderId: integer("folder_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const insertResourceSchema = createInsertSchema(resourcesTable).omit({ id: true, createdAt: true });
+export const insertResourceSchema = createInsertSchema(resourcesTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertResource = z.infer<typeof insertResourceSchema>;
 export type Resource = typeof resourcesTable.$inferSelect;

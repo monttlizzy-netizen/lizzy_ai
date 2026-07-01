@@ -15,17 +15,17 @@ import Dashboard from "@/pages/dashboard";
 import Generate from "@/pages/generate";
 import Resources from "@/pages/resources";
 import ResourceDetail from "@/pages/resource-detail";
-import Marketplace from "@/pages/marketplace";
 import Settings from "@/pages/settings";
+import Favourites from "@/pages/favourites";
 import NotFound from "@/pages/not-found";
+import ComingSoon from "@/pages/coming-soon";
 
 const queryClient = new QueryClient();
 
-// Wrapper for protected dashboard routes that need the AppLayout
-const ProtectedAppRoute = ({ component: Component }: { component: any }) => (
+const ProtectedAppRoute = ({ component: Component, title, description, icon }: { component: any, title?: string, description?: string, icon?: any }) => (
   <ProtectedRoute>
     <AppLayout>
-      <Component />
+      <Component title={title} description={description} icon={icon} />
     </AppLayout>
   </ProtectedRoute>
 );
@@ -43,11 +43,19 @@ function Router() {
       <Route path="/generate"><ProtectedAppRoute component={Generate} /></Route>
       <Route path="/resources"><ProtectedAppRoute component={Resources} /></Route>
       <Route path="/resources/:id"><ProtectedAppRoute component={ResourceDetail} /></Route>
-      <Route path="/marketplace"><ProtectedAppRoute component={Marketplace} /></Route>
-      <Route path="/certificates"><ProtectedAppRoute component={Marketplace} /></Route>
-      <Route path="/adventure-box"><ProtectedAppRoute component={Marketplace} /></Route>
+      <Route path="/favourites"><ProtectedAppRoute component={Favourites} /></Route>
       <Route path="/settings"><ProtectedAppRoute component={Settings} /></Route>
       
+      {/* Coming Soon Pages */}
+      <Route path="/marketplace"><ProtectedAppRoute component={ComingSoon} title="Marketplace" description="Buy and sell premium teaching resources" /></Route>
+      <Route path="/adventure-box"><ProtectedAppRoute component={ComingSoon} title="ESL Adventure Box" description="Monthly interactive ESL adventure kits for your classroom" /></Route>
+      <Route path="/certificates"><ProtectedAppRoute component={ComingSoon} title="Printable Certificates" description="Reward your students with beautifully designed certificates" /></Route>
+      <Route path="/digital-downloads"><ProtectedAppRoute component={ComingSoon} title="Digital Downloads" description="Access exclusive premium digital teaching content" /></Route>
+      <Route path="/community"><ProtectedAppRoute component={ComingSoon} title="Community" description="Connect with other educators worldwide" /></Route>
+      <Route path="/ai-assistant"><ProtectedAppRoute component={ComingSoon} title="AI Assistant" description="Your personal AI teaching assistant, available 24/7" /></Route>
+      <Route path="/lesson-sharing"><ProtectedAppRoute component={ComingSoon} title="Lesson Sharing" description="Share and discover lessons from the global community" /></Route>
+      <Route path="/classroom-hub"><ProtectedAppRoute component={ComingSoon} title="Classroom Hub" description="Manage your classes and students in one place" /></Route>
+
       <Route component={NotFound} />
     </Switch>
   );

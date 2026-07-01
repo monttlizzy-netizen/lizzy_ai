@@ -3,12 +3,15 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from './activity';
 export * from './dashboardStats';
 export * from './errorResponse';
+export * from './flashcard';
+export * from './folder';
+export * from './folderInput';
 export * from './generatedContent';
 export * from './generateInput';
 export * from './generateInputCurriculum';
@@ -16,7 +19,10 @@ export * from './generateInputResourceType';
 export * from './getRecentResourcesParams';
 export * from './healthStatus';
 export * from './listResourcesParams';
+export * from './posterSection';
 export * from './resource';
 export * from './resourceInput';
 export * from './resourceTypeCount';
+export * from './resourceUpdate';
+export * from './rubricCriterion';
 export * from './vocabItem';

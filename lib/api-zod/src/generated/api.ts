@@ -3,13 +3,12 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -20,11 +19,14 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary List all saved resources
  */
-export const listResourcesQueryLimitDefault = 20;
+export const listResourcesQueryLimitDefault = 50;
 export const listResourcesQueryOffsetDefault = 0;
 
 export const ListResourcesQueryParams = zod.object({
   "resourceType": zod.coerce.string().optional(),
+  "folderId": zod.coerce.number().nullish(),
+  "favouritesOnly": zod.coerce.boolean().optional(),
+  "search": zod.coerce.string().optional(),
   "limit": zod.coerce.number().default(listResourcesQueryLimitDefault),
   "offset": zod.coerce.number().default(listResourcesQueryOffsetDefault)
 })
@@ -56,9 +58,33 @@ export const ListResourcesResponseItem = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
 }),
-  "createdAt": zod.coerce.date()
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
 })
 export const ListResourcesResponse = zod.array(ListResourcesResponseItem)
 
@@ -92,8 +118,30 @@ export const CreateResourceBody = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
-})
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
+}),
+  "folderId": zod.number().nullish()
 })
 
 export const CreateResourceResponse = zod.object({
@@ -123,9 +171,33 @@ export const CreateResourceResponse = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
 }),
-  "createdAt": zod.coerce.date()
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
 })
 
 
@@ -163,9 +235,141 @@ export const GetResourceResponse = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
 }),
-  "createdAt": zod.coerce.date()
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Update a resource
+ */
+export const UpdateResourceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateResourceBody = zod.object({
+  "title": zod.string().optional(),
+  "folderId": zod.number().nullish(),
+  "content": zod.object({
+  "title": zod.string(),
+  "objectives": zod.array(zod.string()),
+  "teacherNotes": zod.string(),
+  "activities": zod.array(zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "instructions": zod.array(zod.string()),
+  "duration": zod.string().nullish()
+})),
+  "vocabulary": zod.array(zod.object({
+  "word": zod.string(),
+  "definition": zod.string(),
+  "example": zod.string().nullish()
+})),
+  "assessment": zod.string(),
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
+}).optional()
+})
+
+export const UpdateResourceResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "resourceType": zod.string(),
+  "curriculum": zod.string(),
+  "grade": zod.string(),
+  "studentAge": zod.string().nullish(),
+  "englishLevel": zod.string().nullish(),
+  "topic": zod.string(),
+  "lessonDuration": zod.string().nullish(),
+  "specialInstructions": zod.string().nullish(),
+  "content": zod.object({
+  "title": zod.string(),
+  "objectives": zod.array(zod.string()),
+  "teacherNotes": zod.string(),
+  "activities": zod.array(zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "instructions": zod.array(zod.string()),
+  "duration": zod.string().nullish()
+})),
+  "vocabulary": zod.array(zod.object({
+  "word": zod.string(),
+  "definition": zod.string(),
+  "example": zod.string().nullish()
+})),
+  "assessment": zod.string(),
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
+}),
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
 })
 
 
@@ -180,17 +384,147 @@ export const DeleteResourceResponse = zod.void()
 
 
 /**
+ * @summary Toggle favourite status of a resource
+ */
+export const ToggleFavouriteParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ToggleFavouriteResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "resourceType": zod.string(),
+  "curriculum": zod.string(),
+  "grade": zod.string(),
+  "studentAge": zod.string().nullish(),
+  "englishLevel": zod.string().nullish(),
+  "topic": zod.string(),
+  "lessonDuration": zod.string().nullish(),
+  "specialInstructions": zod.string().nullish(),
+  "content": zod.object({
+  "title": zod.string(),
+  "objectives": zod.array(zod.string()),
+  "teacherNotes": zod.string(),
+  "activities": zod.array(zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "instructions": zod.array(zod.string()),
+  "duration": zod.string().nullish()
+})),
+  "vocabulary": zod.array(zod.object({
+  "word": zod.string(),
+  "definition": zod.string(),
+  "example": zod.string().nullish()
+})),
+  "assessment": zod.string(),
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
+}),
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Duplicate a resource
+ */
+export const DuplicateResourceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DuplicateResourceResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "resourceType": zod.string(),
+  "curriculum": zod.string(),
+  "grade": zod.string(),
+  "studentAge": zod.string().nullish(),
+  "englishLevel": zod.string().nullish(),
+  "topic": zod.string(),
+  "lessonDuration": zod.string().nullish(),
+  "specialInstructions": zod.string().nullish(),
+  "content": zod.object({
+  "title": zod.string(),
+  "objectives": zod.array(zod.string()),
+  "teacherNotes": zod.string(),
+  "activities": zod.array(zod.object({
+  "title": zod.string(),
+  "description": zod.string(),
+  "instructions": zod.array(zod.string()),
+  "duration": zod.string().nullish()
+})),
+  "vocabulary": zod.array(zod.object({
+  "word": zod.string(),
+  "definition": zod.string(),
+  "example": zod.string().nullish()
+})),
+  "assessment": zod.string(),
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
+}),
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
  * @summary Generate a teaching resource using AI
  */
 export const GenerateResourceBody = zod.object({
-  "resourceType": zod.enum(['Worksheet', 'Lesson Plan', 'Quiz', 'Reading Passage', 'Vocabulary List']),
-  "curriculum": zod.enum(['South African CAPS', 'ESL', 'EFL', 'General English', 'Cambridge English', 'Homeschool']),
+  "resourceType": zod.enum(['Worksheet', 'Lesson Plan', 'Quiz', 'Reading Passage', 'Vocabulary List', 'Flashcards', 'Certificate', 'Classroom Game', 'Homework Assignment', 'Assessment', 'Rubric', 'Report Comments', 'Parent Letter', 'Classroom Poster']),
+  "curriculum": zod.enum(['South African CAPS', 'South African IEB', 'ESL', 'EFL', 'General English', 'Cambridge English', 'Homeschool', 'American Common Core', 'Australian Curriculum', 'UK National Curriculum']),
   "grade": zod.string(),
   "studentAge": zod.string().optional(),
   "englishLevel": zod.string().optional(),
   "topic": zod.string(),
   "lessonDuration": zod.string().optional(),
-  "specialInstructions": zod.string().optional()
+  "specialInstructions": zod.string().optional(),
+  "studentName": zod.string().optional(),
+  "numberOfItems": zod.number().optional()
 })
 
 export const GenerateResourceResponse = zod.object({
@@ -209,8 +543,69 @@ export const GenerateResourceResponse = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
 })
+
+
+/**
+ * @summary List all folders
+ */
+export const ListFoldersResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "colour": zod.string().nullish(),
+  "resourceCount": zod.number().optional(),
+  "createdAt": zod.coerce.date()
+})
+export const ListFoldersResponse = zod.array(ListFoldersResponseItem)
+
+
+/**
+ * @summary Create a folder
+ */
+export const CreateFolderBody = zod.object({
+  "name": zod.string(),
+  "colour": zod.string().optional()
+})
+
+export const CreateFolderResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "colour": zod.string().nullish(),
+  "resourceCount": zod.number().optional(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a folder
+ */
+export const DeleteFolderParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteFolderResponse = zod.void()
 
 
 /**
@@ -220,7 +615,8 @@ export const GetDashboardStatsResponse = zod.object({
   "totalResources": zod.number(),
   "thisWeek": zod.number(),
   "thisMonth": zod.number(),
-  "mostUsedType": zod.string().nullable()
+  "mostUsedType": zod.string().nullable(),
+  "favouritesCount": zod.number()
 })
 
 
@@ -260,9 +656,33 @@ export const GetRecentResourcesResponseItem = zod.object({
   "example": zod.string().nullish()
 })),
   "assessment": zod.string(),
-  "homework": zod.string()
+  "homework": zod.string(),
+  "flashcards": zod.array(zod.object({
+  "front": zod.string(),
+  "back": zod.string(),
+  "hint": zod.string().nullish()
+})).optional(),
+  "rubricCriteria": zod.array(zod.object({
+  "criterion": zod.string(),
+  "weight": zod.number().nullish(),
+  "excellent": zod.string(),
+  "good": zod.string(),
+  "satisfactory": zod.string(),
+  "needsImprovement": zod.string()
+})).optional(),
+  "gameRules": zod.string().nullish(),
+  "certificateText": zod.string().nullish(),
+  "reportComments": zod.array(zod.string()).optional(),
+  "letterBody": zod.string().nullish(),
+  "posterSections": zod.array(zod.object({
+  "heading": zod.string(),
+  "content": zod.string()
+})).optional()
 }),
-  "createdAt": zod.coerce.date()
+  "isFavourite": zod.boolean(),
+  "folderId": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
 })
 export const GetRecentResourcesResponse = zod.array(GetRecentResourcesResponseItem)
 

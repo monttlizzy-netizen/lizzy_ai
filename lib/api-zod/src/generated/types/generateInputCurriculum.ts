@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type GenerateInputCurriculum = typeof GenerateInputCurriculum[keyof typeof GenerateInputCurriculum];
@@ -11,9 +11,13 @@ export type GenerateInputCurriculum = typeof GenerateInputCurriculum[keyof typeo
 
 export const GenerateInputCurriculum = {
   South_African_CAPS: 'South African CAPS',
+  South_African_IEB: 'South African IEB',
   ESL: 'ESL',
   EFL: 'EFL',
   General_English: 'General English',
   Cambridge_English: 'Cambridge English',
   Homeschool: 'Homeschool',
+  American_Common_Core: 'American Common Core',
+  Australian_Curriculum: 'Australian Curriculum',
+  UK_National_Curriculum: 'UK National Curriculum',
 } as const;

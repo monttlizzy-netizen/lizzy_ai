@@ -3,9 +3,12 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { Activity } from './activity';
+import type { Flashcard } from './flashcard';
+import type { PosterSection } from './posterSection';
+import type { RubricCriterion } from './rubricCriterion';
 import type { VocabItem } from './vocabItem';
 
 export interface GeneratedContent {
@@ -16,4 +19,14 @@ export interface GeneratedContent {
   vocabulary: VocabItem[];
   assessment: string;
   homework: string;
+  flashcards?: Flashcard[];
+  rubricCriteria?: RubricCriterion[];
+  /** @nullable */
+  gameRules?: string | null;
+  /** @nullable */
+  certificateText?: string | null;
+  reportComments?: string[];
+  /** @nullable */
+  letterBody?: string | null;
+  posterSections?: PosterSection[];
 }

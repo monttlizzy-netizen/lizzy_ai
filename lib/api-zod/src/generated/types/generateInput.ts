@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { GenerateInputCurriculum } from './generateInputCurriculum';
 import type { GenerateInputResourceType } from './generateInputResourceType';
@@ -17,4 +17,6 @@ export interface GenerateInput {
   topic: string;
   lessonDuration?: string;
   specialInstructions?: string;
+  studentName?: string;
+  numberOfItems?: number;
 }

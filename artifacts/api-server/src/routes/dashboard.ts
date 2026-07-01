@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { resourcesTable } from "@workspace/db";
-import { desc, count, sql } from "drizzle-orm";
+import { desc, count, sql, eq } from "drizzle-orm";
 import { GetRecentResourcesQueryParams } from "@workspace/api-zod";
 
 const router = Router();
@@ -34,13 +34,17 @@ router.get("/dashboard/stats", async (_req, res) => {
     .orderBy(desc(sql`count(*)`))
     .limit(1);
 
-  const mostUsedType = typeCounts[0]?.resourceType ?? null;
+  const [favsResult] = await db
+    .select({ count: count() })
+    .from(resourcesTable)
+    .where(eq(resourcesTable.isFavourite, true));
 
   res.json({
     totalResources: total,
     thisWeek: weekResult?.count ?? 0,
     thisMonth: monthResult?.count ?? 0,
-    mostUsedType,
+    mostUsedType: typeCounts[0]?.resourceType ?? null,
+    favouritesCount: favsResult?.count ?? 0,
   });
 });
 
@@ -54,7 +58,13 @@ router.get("/dashboard/recent", async (req, res) => {
     .orderBy(desc(resourcesTable.createdAt))
     .limit(limit);
 
-  res.json(resources.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })));
+  res.json(
+    resources.map((r) => ({
+      ...r,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }))
+  );
 });
 
 router.get("/dashboard/by-type", async (_req, res) => {

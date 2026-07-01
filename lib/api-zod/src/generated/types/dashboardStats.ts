@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export interface DashboardStats {
@@ -12,4 +12,5 @@ export interface DashboardStats {
   thisMonth: number;
   /** @nullable */
   mostUsedType: string | null;
+  favouritesCount: number;
 }

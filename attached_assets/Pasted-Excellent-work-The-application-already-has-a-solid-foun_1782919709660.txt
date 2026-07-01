@@ -1,0 +1,153 @@
+Excellent work. The application already has a solid foundation.
+
+Do not connect OpenAI, Anthropic, Gemini or any other paid AI service yet. I want to keep this project fully compatible with the free Replit plan while we build the MVP.
+
+Also, do not add Stripe, subscriptions or payment processing yet. We will implement monetisation after the platform is complete.
+
+Instead, continue improving and completing the core platform.
+
+Vision
+
+This should become a professional AI-powered platform for educators worldwide, not only English teachers.
+
+The platform should serve:
+
+Teachers
+ESL Tutors
+Homeschool Parents
+Schools
+Daycare Centres
+Universities
+NGOs
+Corporate Trainers
+Educational Businesses
+Educational Content Creators
+
+The branding should remain English With Lizzy™, but the messaging should appeal to educators globally while highlighting support for South African CAPS, IEB, Cambridge, ESL and Homeschool curricula.
+
+Complete the core platform
+
+Please continue building and polishing the following:
+
+Educator Dashboard
+AI Lesson Planner
+AI Worksheet Generator
+AI Quiz Generator
+AI Reading Passage Generator
+AI Vocabulary Generator
+AI Flashcard Generator
+AI Certificate Generator
+AI Classroom Game Generator
+AI Homework Generator
+AI Assessment Generator
+AI Rubric Generator
+AI Report Comment Generator
+AI Parent Letter Generator
+AI Classroom Poster Generator
+Resource Management
+
+Create a professional resource library where users can:
+
+Save generated resources
+Search saved resources
+Filter resources
+Edit resources
+Duplicate resources
+Delete resources
+Favourite resources
+Organise resources into folders
+User Accounts
+
+Complete the account system including:
+
+Sign up
+Login
+Forgot Password
+Profile page
+Settings page
+Dark Mode
+User preferences
+Export Features
+
+Allow every generated resource to be:
+
+Downloaded as PDF
+Printed
+Copied to clipboard
+Saved to the account
+
+Use high-quality placeholder/template generation where necessary. We will replace this with real AI generation later.
+
+Landing Page
+
+Continue improving the homepage.
+
+Add sections for:
+
+Features
+Testimonials (placeholder)
+Frequently Asked Questions
+Curriculum Support
+Why English With Lizzy™
+How It Works
+Contact
+Footer
+
+The landing page should feel modern, premium and trustworthy.
+
+Design
+
+Continue using the existing premium design.
+
+Colours:
+
+Navy Blue
+Teal
+White
+Gold
+
+The interface should feel fast, clean and professional.
+
+Ensure the website works well on:
+
+Desktop
+Tablet
+Mobile
+Future Features (Coming Soon)
+
+Create polished placeholder pages for future modules:
+
+Marketplace
+ESL Adventure Box™
+Printable Certificates
+Digital Downloads
+Community
+AI Assistant
+Lesson Sharing
+Classroom Hub
+
+These should appear as "Coming Soon" rather than unfinished pages.
+
+Code Quality
+
+Keep the project modular, scalable and production-ready.
+
+Avoid unnecessary complexity.
+
+Write clean, maintainable code with reusable components.
+
+Important
+
+Do not add:
+
+OpenAI
+Anthropic
+Gemini
+Stripe
+Paid subscriptions
+
+Those will be added later.
+
+Instead, focus on making the entire platform polished, beautiful, stable and fully functional using the existing template-based generation system.
+
+When this phase is complete, I want a professional MVP that is ready for testing before we move on to real AI integration and payments.

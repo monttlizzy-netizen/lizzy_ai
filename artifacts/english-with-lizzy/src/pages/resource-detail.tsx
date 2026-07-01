@@ -1,10 +1,10 @@
 import { useRoute, Link, useLocation } from "wouter";
-import { useGetResource, useDeleteResource, getListResourcesQueryKey } from "@workspace/api-client-react";
+import { useGetResource, useDeleteResource, getListResourcesQueryKey, useToggleFavourite, useDuplicateResource } from "@workspace/api-client-react";
 import { ResourceViewer } from "@/components/resource-viewer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, Trash2, Printer, Download } from "lucide-react";
+import { ArrowLeft, Trash2, Printer, Download, Star, Copy, Edit2 } from "lucide-react";
 import { format } from "date-fns";
 import {
   AlertDialog,
@@ -32,6 +32,8 @@ export default function ResourceDetail() {
   });
 
   const deleteMutation = useDeleteResource();
+  const toggleFavMutation = useToggleFavourite();
+  const duplicateMutation = useDuplicateResource();
 
   const handleDelete = () => {
     if (!id) return;
@@ -44,6 +46,29 @@ export default function ResourceDetail() {
       },
       onError: () => {
         toast({ title: "Failed to delete resource", variant: "destructive" });
+      }
+    });
+  };
+
+  const handleToggleFavourite = () => {
+    if (!id) return;
+    toggleFavMutation.mutate({ id }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListResourcesQueryKey() });
+      }
+    });
+  };
+
+  const handleDuplicate = () => {
+    if (!id) return;
+    duplicateMutation.mutate({ id }, {
+      onSuccess: (newResource) => {
+        toast({ title: "Resource duplicated successfully" });
+        queryClient.invalidateQueries({ queryKey: getListResourcesQueryKey() });
+        setLocation(`/resources/${newResource.id}`);
+      },
+      onError: () => {
+        toast({ title: "Failed to duplicate resource", variant: "destructive" });
       }
     });
   };
@@ -79,7 +104,7 @@ export default function ResourceDetail() {
 
   return (
     <div className="space-y-6 pb-20 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-0 bg-background/95 backdrop-blur z-20 py-4 border-b border-border">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 bg-background/95 backdrop-blur z-20 py-4 border-b border-border">
         <div className="flex items-center gap-4">
           <Link href="/resources">
             <Button variant="outline" size="icon" className="h-9 w-9 shrink-0">
@@ -88,7 +113,7 @@ export default function ResourceDetail() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
+              <span className="text-xs font-semibold uppercase tracking-wider text-secondary bg-secondary/10 px-2 py-0.5 rounded-sm">
                 {resource.resourceType.replace('_', ' ')}
               </span>
               <span className="text-xs text-muted-foreground">•</span>
@@ -100,15 +125,29 @@ export default function ResourceDetail() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleToggleFavourite} 
+            className="gap-2 bg-background hover:bg-muted"
+          >
+            <Star className={`h-4 w-4 ${resource.isFavourite ? 'fill-yellow-400 text-yellow-400' : ''}`} />
+            <span className="hidden sm:inline">Favourite</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleDuplicate} className="gap-2 bg-background hover:bg-muted">
+            <Copy className="h-4 w-4" />
+            <span className="hidden sm:inline">Duplicate</span>
+          </Button>
+          <Button variant="outline" size="sm" className="gap-2 bg-background hover:bg-muted">
+            <Edit2 className="h-4 w-4" />
+            <span className="hidden sm:inline">Edit Title</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-2 bg-background hover:bg-muted">
             <Printer className="h-4 w-4" />
-            <span className="hidden sm:inline">Print</span>
+            <span className="hidden sm:inline">Print / PDF</span>
           </Button>
-          <Button variant="outline" size="sm" className="gap-2">
-            <Download className="h-4 w-4" />
-            <span className="hidden sm:inline">PDF</span>
-          </Button>
+          
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" className="gap-2">
@@ -147,11 +186,17 @@ export default function ResourceDetail() {
           <span className="font-semibold text-foreground">Topic:</span>
           <span className="text-muted-foreground">{resource.topic}</span>
         </div>
+        {resource.studentAge && (
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-foreground">Age:</span>
+            <span className="text-muted-foreground">{resource.studentAge}</span>
+          </div>
+        )}
       </div>
 
-      <Card className="overflow-hidden border-border shadow-md">
+      <div className="rounded-xl overflow-hidden border border-border shadow-xl bg-card">
         <ResourceViewer content={resource.content} />
-      </Card>
+      </div>
     </div>
   );
 }

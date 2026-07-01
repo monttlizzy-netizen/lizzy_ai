@@ -10,9 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ResourceViewer } from "@/components/resource-viewer";
-import { Sparkles, Loader2, Download, Save, Check } from "lucide-react";
+import { Sparkles, Loader2, Download, Save, Check, FileText, BookOpen, CheckSquare, BookMarked, AlignLeft, Layers, Award, Gamepad2, ClipboardList, BarChart2, Grid3x3, MessageSquare, Mail, Layout } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   curriculum: z.nativeEnum(GenerateInputCurriculum),
@@ -23,31 +24,66 @@ const formSchema = z.object({
   topic: z.string().min(3, "Topic must be at least 3 characters"),
   lessonDuration: z.string().optional(),
   specialInstructions: z.string().optional(),
+  studentName: z.string().optional(),
+  numberOfItems: z.coerce.number().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
+const RESOURCE_TYPES = [
+  { value: GenerateInputResourceType.Worksheet, label: "Worksheet", icon: FileText },
+  { value: GenerateInputResourceType.Lesson_Plan, label: "Lesson Plan", icon: BookOpen },
+  { value: GenerateInputResourceType.Quiz, label: "Quiz", icon: CheckSquare },
+  { value: GenerateInputResourceType.Reading_Passage, label: "Reading Passage", icon: BookMarked },
+  { value: GenerateInputResourceType.Vocabulary_List, label: "Vocabulary List", icon: AlignLeft },
+  { value: GenerateInputResourceType.Flashcards, label: "Flashcards", icon: Layers },
+  { value: GenerateInputResourceType.Certificate, label: "Certificate", icon: Award },
+  { value: GenerateInputResourceType.Classroom_Game, label: "Classroom Game", icon: Gamepad2 },
+  { value: GenerateInputResourceType.Homework_Assignment, label: "Homework", icon: ClipboardList },
+  { value: GenerateInputResourceType.Assessment, label: "Assessment", icon: BarChart2 },
+  { value: GenerateInputResourceType.Rubric, label: "Rubric", icon: Grid3x3 },
+  { value: GenerateInputResourceType.Report_Comments, label: "Report Comments", icon: MessageSquare },
+  { value: GenerateInputResourceType.Parent_Letter, label: "Parent Letter", icon: Mail },
+  { value: GenerateInputResourceType.Classroom_Poster, label: "Classroom Poster", icon: Layout },
+];
+
 export default function Generate() {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+  const searchParams = new URLSearchParams(window.location.search);
+  const initialTypeStr = searchParams.get('type');
+  
+  let initialType = GenerateInputResourceType.Worksheet;
+  if (initialTypeStr && Object.values(GenerateInputResourceType).includes(initialTypeStr as GenerateInputResourceType)) {
+    initialType = initialTypeStr as GenerateInputResourceType;
+  }
+
   const generateMutation = useGenerateResource();
   const createMutation = useCreateResource();
   const [generatedContent, setGeneratedContent] = useState<any>(null);
   const [savedResource, setSavedResource] = useState<any>(null);
+  const [selectedType, setSelectedType] = useState<GenerateInputResourceType>(initialType);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       curriculum: GenerateInputCurriculum.General_English,
-      resourceType: GenerateInputResourceType.Worksheet,
+      resourceType: initialType,
       grade: "",
       studentAge: "",
       englishLevel: "",
       topic: "",
       lessonDuration: "",
       specialInstructions: "",
+      studentName: "",
+      numberOfItems: 10,
     },
   });
+
+  const handleTypeSelect = (type: GenerateInputResourceType) => {
+    setSelectedType(type);
+    form.setValue('resourceType', type);
+  };
 
   const onSubmit = (data: FormValues) => {
     generateMutation.mutate({ data }, {
@@ -74,8 +110,15 @@ export default function Generate() {
 
     const data = form.getValues();
     const payload = {
-      ...data,
       title: generatedContent.title,
+      resourceType: data.resourceType,
+      curriculum: data.curriculum,
+      grade: data.grade,
+      studentAge: data.studentAge || undefined,
+      englishLevel: data.englishLevel || undefined,
+      topic: data.topic,
+      lessonDuration: data.lessonDuration || undefined,
+      specialInstructions: data.specialInstructions || undefined,
       content: generatedContent,
     };
 
@@ -97,207 +140,268 @@ export default function Generate() {
     });
   };
 
+  const needsDuration = [
+    GenerateInputResourceType.Lesson_Plan,
+    GenerateInputResourceType.Worksheet,
+    GenerateInputResourceType.Quiz,
+    GenerateInputResourceType.Homework_Assignment,
+    GenerateInputResourceType.Assessment
+  ].includes(selectedType);
+
+  const needsStudentName = selectedType === GenerateInputResourceType.Certificate;
+
+  const needsItemCount = [
+    GenerateInputResourceType.Flashcards,
+    GenerateInputResourceType.Quiz,
+    GenerateInputResourceType.Vocabulary_List,
+    GenerateInputResourceType.Report_Comments
+  ].includes(selectedType);
+
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-serif font-bold tracking-tight text-foreground">Generate Resource</h1>
         <p className="text-muted-foreground mt-2">Create targeted, professional materials tailored to your classroom.</p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[400px_1fr] xl:grid-cols-[450px_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1fr] xl:grid-cols-[450px_1fr]">
         {/* Form Column */}
-        <Card className="h-fit sticky top-6 border border-border shadow-sm">
-          <CardHeader className="bg-muted/50 border-b border-border rounded-t-xl pb-6">
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-accent" />
-              AI Parameters
-            </CardTitle>
-            <CardDescription>Tell Lizzy what you need.</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="curriculum"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Curriculum</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+        <div className="space-y-6">
+          <Card className="border border-border shadow-sm">
+            <CardHeader className="bg-muted/30 border-b border-border pb-4">
+              <CardTitle className="text-lg">Resource Type</CardTitle>
+              <CardDescription>Select the tool you want to use.</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 h-[300px] overflow-y-auto custom-scrollbar">
+              <div className="grid grid-cols-2 gap-2">
+                {RESOURCE_TYPES.map((type) => {
+                  const Icon = type.icon;
+                  const isSelected = selectedType === type.value;
+                  return (
+                    <div 
+                      key={type.value}
+                      onClick={() => handleTypeSelect(type.value)}
+                      className={cn(
+                        "flex flex-col items-center justify-center p-3 rounded-xl border text-center cursor-pointer transition-all",
+                        isSelected 
+                          ? "border-primary bg-primary/5 text-primary shadow-sm" 
+                          : "border-border bg-card hover:bg-muted/50 hover:border-primary/30"
+                      )}
+                    >
+                      <Icon className={cn("h-6 w-6 mb-2", isSelected ? "text-primary" : "text-muted-foreground")} />
+                      <span className={cn("text-xs font-medium", isSelected ? "text-primary" : "text-foreground")}>{type.label}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border border-border shadow-sm">
+            <CardHeader className="bg-muted/30 border-b border-border pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Sparkles className="h-4 w-4 text-accent" />
+                Parameters
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="curriculum"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Curriculum</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="bg-background">
+                                <SelectValue placeholder="Select curriculum" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {Object.values(GenerateInputCurriculum).map((v) => (
+                                <SelectItem key={v} value={v}>{v}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="grade"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Grade/Year</FormLabel>
                           <FormControl>
-                            <SelectTrigger className="bg-background">
-                              <SelectValue placeholder="Select curriculum" />
-                            </SelectTrigger>
+                            <Input placeholder="e.g. Grade 8" {...field} className="bg-background" />
                           </FormControl>
-                          <SelectContent>
-                            {Object.values(GenerateInputCurriculum).map((v) => (
-                              <SelectItem key={v} value={v}>{v}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="topic"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Topic / Subject Matter</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Past Continuous vs Past Simple" {...field} className="bg-background" />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="resourceType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="englishLevel"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>English Level <span className="text-muted-foreground font-normal">(Opt)</span></FormLabel>
                           <FormControl>
-                            <SelectTrigger className="bg-background">
-                              <SelectValue placeholder="Select type" />
-                            </SelectTrigger>
+                            <Input placeholder="e.g. B1 Intermediate" {...field} className="bg-background" />
                           </FormControl>
-                          <SelectContent>
-                            {Object.entries(GenerateInputResourceType).map(([k, v]) => (
-                              <SelectItem key={v} value={v}>{v}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="studentAge"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Student Age <span className="text-muted-foreground font-normal">(Opt)</span></FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. 13-14" {...field} className="bg-background" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-                <FormField
-                  control={form.control}
-                  name="topic"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Topic / Subject Matter</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Past Continuous vs Past Simple" {...field} className="bg-background" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="grade"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Grade</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Grade 8" {...field} className="bg-background" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="englishLevel"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Level (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. B1 Intermediate" {...field} className="bg-background" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="studentAge"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Age (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 13-14" {...field} className="bg-background" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lessonDuration"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Duration (Optional)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 45 mins" {...field} className="bg-background" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="specialInstructions"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Special Instructions (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Any specific vocabulary to include, activities to avoid, cultural contexts to consider..." 
-                          className="min-h-[100px] resize-y bg-background" 
-                          {...field} 
+                  {(needsDuration || needsItemCount) && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {needsDuration && (
+                        <FormField
+                          control={form.control}
+                          name="lessonDuration"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Duration <span className="text-muted-foreground font-normal">(Opt)</span></FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g. 45 mins" {...field} className="bg-background" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                      )}
+                      {needsItemCount && (
+                        <FormField
+                          control={form.control}
+                          name="numberOfItems"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Number of items <span className="text-muted-foreground font-normal">(Opt)</span></FormLabel>
+                              <FormControl>
+                                <Input type="number" min="1" max="50" {...field} className="bg-background" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                    </div>
                   )}
-                />
 
-                <Button 
-                  type="submit" 
-                  className="w-full h-12 text-base font-semibold group bg-primary hover:bg-primary/90 text-primary-foreground mt-4"
-                  disabled={generateMutation.isPending}
-                >
-                  {generateMutation.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Lizzy is writing...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="mr-2 h-5 w-5 group-hover:text-accent transition-colors" />
-                      Generate Content
-                    </>
+                  {needsStudentName && (
+                    <FormField
+                      control={form.control}
+                      name="studentName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Student Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Alex Johnson" {...field} className="bg-background" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   )}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+
+                  <FormField
+                    control={form.control}
+                    name="specialInstructions"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Special Instructions <span className="text-muted-foreground font-normal">(Opt)</span></FormLabel>
+                        <FormControl>
+                          <Textarea 
+                            placeholder="Any specific vocabulary to include, activities to avoid, cultural contexts..." 
+                            className="min-h-[80px] resize-y bg-background" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button 
+                    type="submit" 
+                    className="w-full h-14 text-base font-semibold group bg-primary hover:bg-primary/90 text-primary-foreground mt-2 shadow-md hover:shadow-lg transition-all"
+                    disabled={generateMutation.isPending}
+                  >
+                    {generateMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Lizzy is writing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="mr-2 h-5 w-5 group-hover:text-accent transition-colors" />
+                        Generate {RESOURCE_TYPES.find(t => t.value === selectedType)?.label}
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* Output Column */}
         <div className="flex flex-col gap-6">
           {!generatedContent && !generateMutation.isPending && (
-            <Card className="h-full min-h-[500px] flex items-center justify-center bg-card/50 border-dashed border-2 border-border shadow-none">
+            <Card className="h-full min-h-[600px] flex items-center justify-center bg-card border-dashed border-2 border-border shadow-none">
               <div className="text-center p-8 max-w-sm">
                 <div className="inline-flex items-center justify-center p-4 bg-muted rounded-full mb-4">
                   <Sparkles className="h-8 w-8 text-muted-foreground/50" />
                 </div>
                 <h3 className="text-lg font-medium text-foreground mb-2">Ready to generate</h3>
                 <p className="text-sm text-muted-foreground">
-                  Fill out the parameters on the left and click Generate. Lizzy will craft a comprehensive resource in seconds.
+                  Select a tool, fill out the parameters, and watch Lizzy craft a comprehensive resource in seconds.
                 </p>
               </div>
             </Card>
           )}
 
           {generateMutation.isPending && (
-            <Card className="h-full min-h-[500px] flex flex-col items-center justify-center bg-card border-border shadow-sm p-8">
+            <Card className="h-full min-h-[600px] flex flex-col items-center justify-center bg-card border-border shadow-sm p-8">
               <Loader2 className="h-12 w-12 text-accent animate-spin mb-6" />
               <h3 className="text-xl font-serif font-medium text-foreground mb-2">Crafting your resource</h3>
               <p className="text-muted-foreground text-center max-w-md">
-                Analyzing curriculum standards, structuring activities, and writing tailored content for {form.getValues().grade}...
+                Analyzing curriculum standards, structuring content, and writing tailored materials for {form.getValues().grade || 'your class'}...
               </p>
               <div className="w-full max-w-xs bg-muted rounded-full h-2 mt-8 overflow-hidden">
                 <div className="bg-secondary h-full rounded-full animate-[pulse_2s_ease-in-out_infinite] w-[60%]"></div>
@@ -307,9 +411,9 @@ export default function Generate() {
 
           {generatedContent && !generateMutation.isPending && (
             <>
-              <div className="flex items-center justify-between bg-card p-4 rounded-xl border border-border shadow-sm sticky top-6 z-10">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card p-4 rounded-xl border border-border shadow-sm sticky top-20 z-10">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 bg-secondary/10 rounded-full flex items-center justify-center text-secondary">
+                  <div className="h-10 w-10 bg-secondary/10 rounded-full flex items-center justify-center text-secondary shrink-0">
                     <Check className="h-5 w-5" />
                   </div>
                   <div>
@@ -317,16 +421,15 @@ export default function Generate() {
                     <p className="text-xs text-muted-foreground">Review your content before saving.</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" className="hidden sm:flex" onClick={() => window.print()}>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Button variant="outline" className="flex-1 sm:flex-none bg-background hover:bg-muted" onClick={() => window.print()}>
                     <Download className="mr-2 h-4 w-4" />
-                    Print PDF
+                    Print / PDF
                   </Button>
                   <Button 
-                    size="sm" 
+                    className="flex-1 sm:flex-none bg-secondary hover:bg-secondary/90 text-primary-foreground"
                     onClick={handleSave} 
                     disabled={createMutation.isPending || !!savedResource}
-                    className="bg-secondary hover:bg-secondary/90 text-primary-foreground"
                   >
                     {createMutation.isPending ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -335,14 +438,14 @@ export default function Generate() {
                     ) : (
                       <Save className="mr-2 h-4 w-4" />
                     )}
-                    {savedResource ? "Saved!" : "Save Resource"}
+                    {savedResource ? "Saved!" : "Save to Library"}
                   </Button>
                 </div>
               </div>
 
-              <Card className="overflow-hidden border-border shadow-md">
+              <div className="shadow-xl rounded-xl overflow-hidden border border-border bg-card">
                 <ResourceViewer content={generatedContent} />
-              </Card>
+              </div>
             </>
           )}
         </div>

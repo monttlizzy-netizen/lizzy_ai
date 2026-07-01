@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: English With Lizzy API specification
 servers:
   - url: /api
@@ -16,6 +16,8 @@ tags:
     description: AI resource generation
   - name: dashboard
     description: Dashboard and analytics
+  - name: folders
+    description: Resource folders/organisation
 
 paths:
   /healthz:
@@ -23,7 +25,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -42,11 +43,23 @@ paths:
           in: query
           schema:
             type: string
+        - name: folderId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: favouritesOnly
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
         - name: limit
           in: query
           schema:
             type: integer
-            default: 20
+            default: 50
         - name: offset
           in: query
           schema:
@@ -101,6 +114,30 @@ paths:
         "404":
           description: Not found
 
+    patch:
+      operationId: updateResource
+      tags: [resources]
+      summary: Update a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceUpdate"
+      responses:
+        "200":
+          description: Updated resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
     delete:
       operationId: deleteResource
       tags: [resources]
@@ -114,6 +151,44 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  /resources/{id}/favourite:
+    patch:
+      operationId: toggleFavourite
+      tags: [resources]
+      summary: Toggle favourite status of a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /resources/{id}/duplicate:
+    post:
+      operationId: duplicateResource
+      tags: [resources]
+      summary: Duplicate a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Duplicated resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
 
   /generate:
     post:
@@ -139,6 +214,54 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /folders:
+    get:
+      operationId: listFolders
+      tags: [folders]
+      summary: List all folders
+      responses:
+        "200":
+          description: List of folders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Folder"
+
+    post:
+      operationId: createFolder
+      tags: [folders]
+      summary: Create a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FolderInput"
+      responses:
+        "201":
+          description: Created folder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Folder"
+
+  /folders/{id}:
+    delete:
+      operationId: deleteFolder
+      tags: [folders]
+      summary: Delete a folder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
   /dashboard/stats:
     get:
@@ -201,7 +324,7 @@ components:
 
     Resource:
       type: object
-      required: [id, title, resourceType, curriculum, grade, topic, createdAt, content]
+      required: [id, title, resourceType, curriculum, grade, topic, createdAt, content, isFavourite]
       properties:
         id:
           type: integer
@@ -225,7 +348,14 @@ components:
           type: ["string", "null"]
         content:
           $ref: "#/components/schemas/GeneratedContent"
+        isFavourite:
+          type: boolean
+        folderId:
+          type: ["integer", "null"]
         createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
 
@@ -253,6 +383,18 @@ components:
           type: string
         content:
           $ref: "#/components/schemas/GeneratedContent"
+        folderId:
+          type: ["integer", "null"]
+
+    ResourceUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        folderId:
+          type: ["integer", "null"]
+        content:
+          $ref: "#/components/schemas/GeneratedContent"
 
     GenerateInput:
       type: object
@@ -260,10 +402,34 @@ components:
       properties:
         resourceType:
           type: string
-          enum: [Worksheet, "Lesson Plan", Quiz, "Reading Passage", "Vocabulary List"]
+          enum:
+            - Worksheet
+            - "Lesson Plan"
+            - Quiz
+            - "Reading Passage"
+            - "Vocabulary List"
+            - Flashcards
+            - Certificate
+            - "Classroom Game"
+            - "Homework Assignment"
+            - Assessment
+            - Rubric
+            - "Report Comments"
+            - "Parent Letter"
+            - "Classroom Poster"
         curriculum:
           type: string
-          enum: ["South African CAPS", ESL, EFL, "General English", "Cambridge English", Homeschool]
+          enum:
+            - "South African CAPS"
+            - "South African IEB"
+            - ESL
+            - EFL
+            - "General English"
+            - "Cambridge English"
+            - Homeschool
+            - "American Common Core"
+            - "Australian Curriculum"
+            - "UK National Curriculum"
         grade:
           type: string
         studentAge:
@@ -276,6 +442,10 @@ components:
           type: string
         specialInstructions:
           type: string
+        studentName:
+          type: string
+        numberOfItems:
+          type: integer
 
     GeneratedContent:
       type: object
@@ -301,6 +471,28 @@ components:
           type: string
         homework:
           type: string
+        flashcards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Flashcard"
+        rubricCriteria:
+          type: array
+          items:
+            $ref: "#/components/schemas/RubricCriterion"
+        gameRules:
+          type: ["string", "null"]
+        certificateText:
+          type: ["string", "null"]
+        reportComments:
+          type: array
+          items:
+            type: string
+        letterBody:
+          type: ["string", "null"]
+        posterSections:
+          type: array
+          items:
+            $ref: "#/components/schemas/PosterSection"
 
     Activity:
       type: object
@@ -328,9 +520,71 @@ components:
         example:
           type: ["string", "null"]
 
+    Flashcard:
+      type: object
+      required: [front, back]
+      properties:
+        front:
+          type: string
+        back:
+          type: string
+        hint:
+          type: ["string", "null"]
+
+    RubricCriterion:
+      type: object
+      required: [criterion, excellent, good, satisfactory, needsImprovement]
+      properties:
+        criterion:
+          type: string
+        weight:
+          type: ["integer", "null"]
+        excellent:
+          type: string
+        good:
+          type: string
+        satisfactory:
+          type: string
+        needsImprovement:
+          type: string
+
+    PosterSection:
+      type: object
+      required: [heading, content]
+      properties:
+        heading:
+          type: string
+        content:
+          type: string
+
+    Folder:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        colour:
+          type: ["string", "null"]
+        resourceCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    FolderInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        colour:
+          type: string
+
     DashboardStats:
       type: object
-      required: [totalResources, thisWeek, thisMonth, mostUsedType]
+      required: [totalResources, thisWeek, thisMonth, mostUsedType, favouritesCount]
       properties:
         totalResources:
           type: integer
@@ -340,6 +594,8 @@ components:
           type: integer
         mostUsedType:
           type: ["string", "null"]
+        favouritesCount:
+          type: integer
 
     ResourceTypeCount:
       type: object

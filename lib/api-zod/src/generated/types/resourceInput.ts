@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { GeneratedContent } from './generatedContent';
 
@@ -18,4 +18,6 @@ export interface ResourceInput {
   lessonDuration?: string;
   specialInstructions?: string;
   content: GeneratedContent;
+  /** @nullable */
+  folderId?: number | null;
 }

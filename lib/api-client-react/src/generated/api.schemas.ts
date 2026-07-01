@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * English With Lizzy API specification
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -24,6 +24,28 @@ export interface VocabItem {
   example?: string | null;
 }
 
+export interface Flashcard {
+  front: string;
+  back: string;
+  /** @nullable */
+  hint?: string | null;
+}
+
+export interface RubricCriterion {
+  criterion: string;
+  /** @nullable */
+  weight?: number | null;
+  excellent: string;
+  good: string;
+  satisfactory: string;
+  needsImprovement: string;
+}
+
+export interface PosterSection {
+  heading: string;
+  content: string;
+}
+
 export interface GeneratedContent {
   title: string;
   objectives: string[];
@@ -32,6 +54,16 @@ export interface GeneratedContent {
   vocabulary: VocabItem[];
   assessment: string;
   homework: string;
+  flashcards?: Flashcard[];
+  rubricCriteria?: RubricCriterion[];
+  /** @nullable */
+  gameRules?: string | null;
+  /** @nullable */
+  certificateText?: string | null;
+  reportComments?: string[];
+  /** @nullable */
+  letterBody?: string | null;
+  posterSections?: PosterSection[];
 }
 
 export interface Resource {
@@ -50,7 +82,11 @@ export interface Resource {
   /** @nullable */
   specialInstructions?: string | null;
   content: GeneratedContent;
+  isFavourite: boolean;
+  /** @nullable */
+  folderId?: number | null;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface ResourceInput {
@@ -64,6 +100,15 @@ export interface ResourceInput {
   lessonDuration?: string;
   specialInstructions?: string;
   content: GeneratedContent;
+  /** @nullable */
+  folderId?: number | null;
+}
+
+export interface ResourceUpdate {
+  title?: string;
+  /** @nullable */
+  folderId?: number | null;
+  content?: GeneratedContent;
 }
 
 export type GenerateInputResourceType = typeof GenerateInputResourceType[keyof typeof GenerateInputResourceType];
@@ -75,6 +120,15 @@ export const GenerateInputResourceType = {
   Quiz: 'Quiz',
   Reading_Passage: 'Reading Passage',
   Vocabulary_List: 'Vocabulary List',
+  Flashcards: 'Flashcards',
+  Certificate: 'Certificate',
+  Classroom_Game: 'Classroom Game',
+  Homework_Assignment: 'Homework Assignment',
+  Assessment: 'Assessment',
+  Rubric: 'Rubric',
+  Report_Comments: 'Report Comments',
+  Parent_Letter: 'Parent Letter',
+  Classroom_Poster: 'Classroom Poster',
 } as const;
 
 export type GenerateInputCurriculum = typeof GenerateInputCurriculum[keyof typeof GenerateInputCurriculum];
@@ -82,11 +136,15 @@ export type GenerateInputCurriculum = typeof GenerateInputCurriculum[keyof typeo
 
 export const GenerateInputCurriculum = {
   South_African_CAPS: 'South African CAPS',
+  South_African_IEB: 'South African IEB',
   ESL: 'ESL',
   EFL: 'EFL',
   General_English: 'General English',
   Cambridge_English: 'Cambridge English',
   Homeschool: 'Homeschool',
+  American_Common_Core: 'American Common Core',
+  Australian_Curriculum: 'Australian Curriculum',
+  UK_National_Curriculum: 'UK National Curriculum',
 } as const;
 
 export interface GenerateInput {
@@ -98,6 +156,22 @@ export interface GenerateInput {
   topic: string;
   lessonDuration?: string;
   specialInstructions?: string;
+  studentName?: string;
+  numberOfItems?: number;
+}
+
+export interface Folder {
+  id: number;
+  name: string;
+  /** @nullable */
+  colour?: string | null;
+  resourceCount?: number;
+  createdAt: string;
+}
+
+export interface FolderInput {
+  name: string;
+  colour?: string;
 }
 
 export interface DashboardStats {
@@ -106,6 +180,7 @@ export interface DashboardStats {
   thisMonth: number;
   /** @nullable */
   mostUsedType: string | null;
+  favouritesCount: number;
 }
 
 export interface ResourceTypeCount {
@@ -119,6 +194,12 @@ export interface ErrorResponse {
 
 export type ListResourcesParams = {
 resourceType?: string;
+/**
+ * @nullable
+ */
+folderId?: number | null;
+favouritesOnly?: boolean;
+search?: string;
 limit?: number;
 offset?: number;
 };
