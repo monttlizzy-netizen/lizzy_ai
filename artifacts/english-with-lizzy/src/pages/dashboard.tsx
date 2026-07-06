@@ -1,16 +1,19 @@
 import { useGetDashboardStats, useGetRecentResources, useGetResourcesByType } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Link } from "wouter";
-import { FileText, Plus, BookOpen, Clock, Activity, Star, ChevronRight } from "lucide-react";
+import { FileText, Plus, BookOpen, Clock, Activity, Star, ChevronRight, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useSubscription } from "@/hooks/use-subscription";
+import { SubscriptionStatusCard } from "@/components/subscription/subscription-status-card";
 
 export default function Dashboard() {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
   const { data: recent, isLoading: recentLoading } = useGetRecentResources({ limit: 5 });
   const { data: byType, isLoading: byTypeLoading } = useGetResourcesByType();
+  const { profile, isStarter, remainingGenerations } = useSubscription();
 
   const StatCard = ({ title, value, icon: Icon, loading, subtitle }: { title: string, value: any, icon: any, loading: boolean, subtitle?: string }) => (
     <Card className="bg-card border-border hover:shadow-md transition-shadow">
@@ -51,6 +54,35 @@ export default function Dashboard() {
             </Button>
           </Link>
         </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <Card className="border-border bg-gradient-to-br from-primary/10 via-background to-accent/10 shadow-sm">
+          <CardContent className="p-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Subscription overview</p>
+                <h2 className="mt-2 text-2xl font-serif font-bold text-foreground">{isStarter ? "Teacher Starter" : "Teacher Pro"}</h2>
+                <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+                  {isStarter
+                    ? "You have a limited free allowance. Upgrade to remove the cap and unlock every generator."
+                    : "You have unlimited generations and full feature access."}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-border/70 bg-background/70 p-4 text-center">
+                <p className="text-sm text-muted-foreground">Remaining free generations</p>
+                <p className="mt-2 text-3xl font-bold text-foreground">{Number.isFinite(remainingGenerations) ? remainingGenerations : "∞"}</p>
+                <Link href="/upgrade">
+                  <Button className="mt-4 w-full">
+                    <Crown className="mr-2 h-4 w-4" />
+                    Upgrade Plan
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <SubscriptionStatusCard profile={profile} onUpgrade={() => window.location.assign("/upgrade")} />
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
+import { SubscriptionProvider } from "@/hooks/use-subscription";
 import { ThemeProvider } from "next-themes";
 import { ProtectedRoute } from "@/components/protected-route";
 import { AppLayout } from "@/components/layout/app-layout";
@@ -16,7 +17,9 @@ import Generate from "@/pages/generate";
 import Resources from "@/pages/resources";
 import ResourceDetail from "@/pages/resource-detail";
 import Settings from "@/pages/settings";
+import Upgrade from "@/pages/upgrade";
 import Favourites from "@/pages/favourites";
+import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
 import ComingSoon from "@/pages/coming-soon";
 
@@ -44,8 +47,11 @@ function Router() {
       <Route path="/resources"><ProtectedAppRoute component={Resources} /></Route>
       <Route path="/resources/:id"><ProtectedAppRoute component={ResourceDetail} /></Route>
       <Route path="/favourites"><ProtectedAppRoute component={Favourites} /></Route>
+      <Route path="/history"><ProtectedAppRoute component={History} /></Route>
       <Route path="/settings"><ProtectedAppRoute component={Settings} /></Route>
-      
+      <Route path="/upgrade">
+  <ProtectedAppRoute component={Upgrade} />
+</Route>
       {/* Coming Soon Pages */}
       <Route path="/marketplace"><ProtectedAppRoute component={ComingSoon} title="Marketplace" description="Buy and sell premium teaching resources" /></Route>
       <Route path="/adventure-box"><ProtectedAppRoute component={ComingSoon} title="ESL Adventure Box" description="Monthly interactive ESL adventure kits for your classroom" /></Route>
@@ -67,10 +73,12 @@ function App() {
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
         <TooltipProvider>
           <AuthProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <Toaster />
+            <SubscriptionProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <Toaster />
+            </SubscriptionProvider>
           </AuthProvider>
         </TooltipProvider>
       </ThemeProvider>

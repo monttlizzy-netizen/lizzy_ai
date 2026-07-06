@@ -3,6 +3,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useGenerateResource, useCreateResource, GenerateInputResourceType, GenerateInputCurriculum } from "@workspace/api-client-react";
+import { useSubscription } from "@/hooks/use-subscription";
+import { UpgradeModal } from "@/components/subscription/upgrade-modal";
+import { SubscriptionService } from "@/lib/subscription";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +17,7 @@ import { Sparkles, Loader2, Download, Save, Check, FileText, BookOpen, CheckSqua
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { addHistoryResource } from "@/lib/history";
 
 const formSchema = z.object({
   curriculum: z.nativeEnum(GenerateInputCurriculum),
@@ -31,21 +35,23 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 const RESOURCE_TYPES = [
-  { value: GenerateInputResourceType.Worksheet, label: "Worksheet", icon: FileText },
-  { value: GenerateInputResourceType.Lesson_Plan, label: "Lesson Plan", icon: BookOpen },
-  { value: GenerateInputResourceType.Quiz, label: "Quiz", icon: CheckSquare },
-  { value: GenerateInputResourceType.Reading_Passage, label: "Reading Passage", icon: BookMarked },
-  { value: GenerateInputResourceType.Vocabulary_List, label: "Vocabulary List", icon: AlignLeft },
-  { value: GenerateInputResourceType.Flashcards, label: "Flashcards", icon: Layers },
-  { value: GenerateInputResourceType.Certificate, label: "Certificate", icon: Award },
-  { value: GenerateInputResourceType.Classroom_Game, label: "Classroom Game", icon: Gamepad2 },
-  { value: GenerateInputResourceType.Homework_Assignment, label: "Homework", icon: ClipboardList },
-  { value: GenerateInputResourceType.Assessment, label: "Assessment", icon: BarChart2 },
-  { value: GenerateInputResourceType.Rubric, label: "Rubric", icon: Grid3x3 },
-  { value: GenerateInputResourceType.Report_Comments, label: "Report Comments", icon: MessageSquare },
-  { value: GenerateInputResourceType.Parent_Letter, label: "Parent Letter", icon: Mail },
-  { value: GenerateInputResourceType.Classroom_Poster, label: "Classroom Poster", icon: Layout },
+  { value: GenerateInputResourceType.Worksheet, label: "Worksheet", icon: FileText, premium: false },
+  { value: GenerateInputResourceType.Lesson_Plan, label: "Lesson Plan", icon: BookOpen, premium: true },
+  { value: GenerateInputResourceType.Quiz, label: "Quiz", icon: CheckSquare, premium: true },
+  { value: GenerateInputResourceType.Reading_Passage, label: "Reading Passage", icon: BookMarked, premium: false },
+  { value: GenerateInputResourceType.Vocabulary_List, label: "Vocabulary List", icon: AlignLeft, premium: false },
+  { value: GenerateInputResourceType.Flashcards, label: "Flashcards", icon: Layers, premium: true },
+  { value: GenerateInputResourceType.Certificate, label: "Certificate", icon: Award, premium: true },
+  { value: GenerateInputResourceType.Classroom_Game, label: "Classroom Game", icon: Gamepad2, premium: true },
+  { value: GenerateInputResourceType.Homework_Assignment, label: "Homework", icon: ClipboardList, premium: true },
+  { value: GenerateInputResourceType.Assessment, label: "Assessment", icon: BarChart2, premium: true },
+  { value: GenerateInputResourceType.Rubric, label: "Rubric", icon: Grid3x3, premium: true },
+  { value: GenerateInputResourceType.Report_Comments, label: "Report Comments", icon: MessageSquare, premium: true },
+  { value: GenerateInputResourceType.Parent_Letter, label: "Parent Letter", icon: Mail, premium: true },
+  { value: GenerateInputResourceType.Classroom_Poster, label: "Classroom Poster", icon: Layout, premium: true },
 ];
+
+const PREMIUM_RESOURCE_TYPES = RESOURCE_TYPES.filter((type) => type.premium).map((type) => type.value);
 
 export default function Generate() {
   const { toast } = useToast();
@@ -53,16 +59,18 @@ export default function Generate() {
   const searchParams = new URLSearchParams(window.location.search);
   const initialTypeStr = searchParams.get('type');
   
-  let initialType = GenerateInputResourceType.Worksheet;
+  let initialType: GenerateInputResourceType = GenerateInputResourceType.Worksheet;
   if (initialTypeStr && Object.values(GenerateInputResourceType).includes(initialTypeStr as GenerateInputResourceType)) {
     initialType = initialTypeStr as GenerateInputResourceType;
   }
 
   const generateMutation = useGenerateResource();
   const createMutation = useCreateResource();
+  const { profile, consumeGeneration, isStarter, upgradePlan } = useSubscription();
   const [generatedContent, setGeneratedContent] = useState<any>(null);
   const [savedResource, setSavedResource] = useState<any>(null);
   const [selectedType, setSelectedType] = useState<GenerateInputResourceType>(initialType);
+  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -81,13 +89,47 @@ export default function Generate() {
   });
 
   const handleTypeSelect = (type: GenerateInputResourceType) => {
+    if (isStarter && PREMIUM_RESOURCE_TYPES.includes(type)) {
+      toast({ title: "Premium generator", description: "Upgrade to Teacher Pro to access this generator.", variant: "default" });
+      setIsUpgradeOpen(true);
+      return;
+    }
+
     setSelectedType(type);
     form.setValue('resourceType', type);
   };
 
+  const isGenerationLocked = isStarter && PREMIUM_RESOURCE_TYPES.includes(selectedType);
+
   const onSubmit = (data: FormValues) => {
+    if (isGenerationLocked) {
+      toast({ title: "Premium generator", description: "Upgrade to Teacher Pro to generate this resource type.", variant: "destructive" });
+      setIsUpgradeOpen(true);
+      return;
+    }
+
+    if (isStarter && !SubscriptionService.canUseAiGeneration(profile)) {
+      toast({ title: "Free generation limit reached", description: "Upgrade to Teacher Pro to keep generating resources.", variant: "destructive" });
+      setIsUpgradeOpen(true);
+      return;
+    }
+
     generateMutation.mutate({ data }, {
       onSuccess: (result) => {
+        if (isStarter) {
+          consumeGeneration();
+        }
+
+        addHistoryResource({
+          title: result.title || `${data.resourceType} for ${data.grade}`,
+          resourceType: data.resourceType,
+          curriculum: data.curriculum,
+          grade: data.grade,
+          topic: data.topic,
+          language: data.curriculum || "English",
+          content: result,
+        });
+
         setGeneratedContent(result);
         setSavedResource(null);
         toast({
@@ -140,22 +182,25 @@ export default function Generate() {
     });
   };
 
-  const needsDuration = [
+  const needsDuration: GenerateInputResourceType[] = [
     GenerateInputResourceType.Lesson_Plan,
     GenerateInputResourceType.Worksheet,
     GenerateInputResourceType.Quiz,
     GenerateInputResourceType.Homework_Assignment,
-    GenerateInputResourceType.Assessment
-  ].includes(selectedType);
-
+    GenerateInputResourceType.Assessment,
+  ];
+  
+  const showDuration = needsDuration.includes(selectedType);
   const needsStudentName = selectedType === GenerateInputResourceType.Certificate;
 
-  const needsItemCount = [
+  const needsItemCount: GenerateInputResourceType[] = [
     GenerateInputResourceType.Flashcards,
     GenerateInputResourceType.Quiz,
     GenerateInputResourceType.Vocabulary_List,
-    GenerateInputResourceType.Report_Comments
-  ].includes(selectedType);
+    GenerateInputResourceType.Report_Comments,
+  ];
+  
+  const showItemCount = needsItemCount.includes(selectedType);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -177,18 +222,23 @@ export default function Generate() {
                 {RESOURCE_TYPES.map((type) => {
                   const Icon = type.icon;
                   const isSelected = selectedType === type.value;
+                  const isLocked = isStarter && type.premium;
                   return (
                     <div 
                       key={type.value}
                       onClick={() => handleTypeSelect(type.value)}
                       className={cn(
-                        "flex flex-col items-center justify-center p-3 rounded-xl border text-center cursor-pointer transition-all",
+                        "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all",
                         isSelected 
                           ? "border-primary bg-primary/5 text-primary shadow-sm" 
-                          : "border-border bg-card hover:bg-muted/50 hover:border-primary/30"
+                          : "border-border bg-card hover:bg-muted/50 hover:border-primary/30",
+                        isLocked ? "cursor-not-allowed opacity-70" : "cursor-pointer"
                       )}
                     >
-                      <Icon className={cn("h-6 w-6 mb-2", isSelected ? "text-primary" : "text-muted-foreground")} />
+                      <div className="flex items-center gap-2">
+                        <Icon className={cn("h-6 w-6 mb-2", isSelected ? "text-primary" : "text-muted-foreground")} />
+                        {isLocked && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">Pro</span>}
+                      </div>
                       <span className={cn("text-xs font-medium", isSelected ? "text-primary" : "text-foreground")}>{type.label}</span>
                     </div>
                   )
@@ -357,23 +407,34 @@ export default function Generate() {
                     )}
                   />
 
-                  <Button 
-                    type="submit" 
-                    className="w-full h-14 text-base font-semibold group bg-primary hover:bg-primary/90 text-primary-foreground mt-2 shadow-md hover:shadow-lg transition-all"
-                    disabled={generateMutation.isPending}
-                  >
-                    {generateMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Lizzy is writing...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2 h-5 w-5 group-hover:text-accent transition-colors" />
-                        Generate {RESOURCE_TYPES.find(t => t.value === selectedType)?.label}
-                      </>
-                    )}
-                  </Button>
+                  {isGenerationLocked ? (
+                    <div className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+                      <p className="text-sm font-semibold text-foreground">This generator is reserved for Teacher Pro.</p>
+                      <p className="text-sm text-muted-foreground">Unlock premium generators and unlimited usage with Teacher Pro.</p>
+                      <Button type="button" className="w-full" onClick={() => setIsUpgradeOpen(true)}>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade to Pro
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button 
+                      type="submit" 
+                      className="w-full h-14 text-base font-semibold group bg-primary hover:bg-primary/90 text-primary-foreground mt-2 shadow-md hover:shadow-lg transition-all"
+                      disabled={generateMutation.isPending}
+                    >
+                      {generateMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          Lizzy is writing...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="mr-2 h-5 w-5 group-hover:text-accent transition-colors" />
+                          Generate {RESOURCE_TYPES.find(t => t.value === selectedType)?.label}
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </form>
               </Form>
             </CardContent>
@@ -450,6 +511,8 @@ export default function Generate() {
           )}
         </div>
       </div>
+
+      <UpgradeModal open={isUpgradeOpen} onOpenChange={setIsUpgradeOpen} defaultPlan="teacher_pro_monthly" onSelectPlan={(planId) => upgradePlan(planId)} />
     </div>
   );
 }

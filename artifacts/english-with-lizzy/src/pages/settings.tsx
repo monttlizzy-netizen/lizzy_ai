@@ -5,13 +5,16 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, User, Mail, Shield, Bell } from "lucide-react";
+import { CheckCircle2, User, Mail, Shield, Bell, SettingsIcon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GenerateInputCurriculum } from "@workspace/api-client-react";
+import { useSubscription } from "@/hooks/use-subscription";
+import { SubscriptionStatusCard } from "@/components/subscription/subscription-status-card";
 
 export default function Settings() {
   const { user } = useAuth();
+  const { profile, isStarter } = useSubscription();
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto">
@@ -53,7 +56,7 @@ export default function Settings() {
           <Card>
             <CardHeader className="pb-4">
               <div className="flex items-center gap-2 text-primary mb-1">
-                <Settings className="h-5 w-5" />
+                <SettingsIcon className="h-5 w-5" />
                 <CardTitle className="text-xl">Preferences</CardTitle>
               </div>
               <CardDescription>Customize your Lizzy AI experience.</CardDescription>
@@ -142,49 +145,28 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
-          <Card className="bg-gradient-to-b from-primary to-primary/95 text-primary-foreground border-none shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinelinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            </div>
-            <CardHeader className="pb-4 relative z-10">
-              <CardTitle className="text-2xl font-serif">Lizzy Pro</CardTitle>
-              <CardDescription className="text-primary-foreground/80 text-base">You are currently on the Free plan.</CardDescription>
+          <SubscriptionStatusCard profile={profile} onUpgrade={() => window.location.assign("/upgrade")} />
+          <Card className="border-border bg-background shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-xl font-serif">Subscription details</CardTitle>
+              <CardDescription>Current plan, billing status, and renewal information.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-5 relative z-10">
-              <div className="bg-primary-foreground/10 rounded-lg p-4 backdrop-blur-sm">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium">Resources Generated</span>
-                  <span className="text-sm font-bold">4 / 10</span>
-                </div>
-                <div className="h-2 w-full bg-primary-foreground/20 rounded-full overflow-hidden">
-                  <div className="h-full bg-secondary w-[40%] rounded-full"></div>
-                </div>
-                <p className="text-xs text-primary-foreground/70 mt-2 text-right">Resets in 12 days</p>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Current plan</span>
+                <span className="font-semibold text-foreground">{isStarter ? "Teacher Starter" : "Teacher Pro"}</span>
               </div>
-              
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
-                  <span className="text-sm">Unlimited resource generation</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
-                  <span className="text-sm">Priority AI processing speed</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
-                  <span className="text-sm">Custom branding & logos</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-secondary shrink-0" />
-                  <span className="text-sm">Export to MS Word (.docx)</span>
-                </li>
-              </ul>
+              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Billing status</span>
+                <span className="font-semibold text-foreground">{profile.status === "canceled" ? "Canceled" : "Active"}</span>
+              </div>
+              <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Renewal placeholder</span>
+                <span className="font-semibold text-foreground">Payment provider coming soon</span>
+              </div>
             </CardContent>
-            <CardFooter className="relative z-10 pt-4 pb-6">
-              <Button variant="secondary" className="w-full font-semibold h-12 text-base shadow-lg hover:shadow-xl transition-all">
-                Upgrade to Pro
-              </Button>
+            <CardFooter>
+              <Button className="w-full" onClick={() => window.location.assign("/upgrade")}>Upgrade Plan</Button>
             </CardFooter>
           </Card>
         </div>

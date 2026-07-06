@@ -1,0 +1,35 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Start API",
+        "type": "shell",
+       "command": "$env:PORT='3000'; Set-Location artifacts/api-server; node --env-file=../../.env --enable-source-maps ./dist/index.mjs",
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Start Frontend",
+        "type": "shell",
+        "command": "Set-Location artifacts/english-with-lizzy; pnpm run dev",
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Start English With Lizzy",
+        "dependsOn": [
+          "Start API",
+          "Start Frontend"
+        ],
+        "dependsOrder": "parallel"
+      }
+    ]
+  }

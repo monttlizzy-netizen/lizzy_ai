@@ -1,5 +1,16 @@
 import { GeneratedContent } from "@workspace/api-client-react";
-import { BookOpen, CheckCircle, Clock, FileText, Info, GraduationCap, LayoutList, Copy, Check } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  CheckCircle,
+  Clock,
+  FileText,
+  Info,
+  GraduationCap,
+  LayoutList,
+  Copy,
+  Award
+} from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

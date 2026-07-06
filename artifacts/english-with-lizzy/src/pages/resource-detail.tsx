@@ -28,7 +28,7 @@ export default function ResourceDetail() {
   const queryClient = useQueryClient();
 
   const { data: resource, isLoading, isError } = useGetResource(id!, {
-    query: { enabled: !!id }
+    query: { queryKey: ["resource", id], enabled: !!id }
   });
 
   const deleteMutation = useDeleteResource();

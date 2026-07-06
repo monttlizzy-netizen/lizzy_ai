@@ -21,7 +21,7 @@ const secondaryNavItems = [
 
 const bottomNavItems = [
   { name: "Settings", href: "/settings", icon: Settings },
-  { name: "Upgrade", href: "/upgrade", icon: ArrowUpCircle, highlight: true },
+  { name: "Unlock Teacher Pro", href: "/upgrade", icon: ArrowUpCircle, highlight: true },
 ];
 
 export function AppSidebar({ className }: { className?: string }) {
