@@ -417,10 +417,10 @@ export default function Landing() {
             <div className="space-y-4">
               <h4 className="text-primary-foreground font-semibold">Company</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#about" className="hover:text-accent transition-colors">About Us</a></li>
-                <li><a href="#" className="hover:text-accent transition-colors">Contact</a></li>
-                <li><a href="#" className="hover:text-accent transition-colors">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-accent transition-colors">Terms of Service</a></li>
+                <li><Link href="/about" className="hover:text-accent transition-colors">About Us</Link></li>
+                <li><Link href="/contact" className="hover:text-accent transition-colors">Contact</Link></li>
+                <li><Link href="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="hover:text-accent transition-colors">Terms of Service</Link></li>
               </ul>
             </div>
           </div>

@@ -22,6 +22,11 @@ import Favourites from "@/pages/favourites";
 import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
 import ComingSoon from "@/pages/coming-soon";
+import PricingPage from "@/pages/pricing";
+import AboutPage from "@/pages/about";
+import ContactPage from "@/pages/contact";
+import FaqPage from "@/pages/faq";
+import LegalPage, { getLegalPageBySlug } from "@/pages/legal-page";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +45,18 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/pricing" component={PricingPage} />
+      <Route path="/about" component={AboutPage} />
+      <Route path="/contact" component={ContactPage} />
+      <Route path="/faq" component={FaqPage} />
+      <Route path="/privacy"><LegalPage title={getLegalPageBySlug("privacy").title} content={getLegalPageBySlug("privacy").content} /></Route>
+      <Route path="/terms"><LegalPage title={getLegalPageBySlug("terms").title} content={getLegalPageBySlug("terms").content} /></Route>
+      <Route path="/refunds"><LegalPage title={getLegalPageBySlug("refunds").title} content={getLegalPageBySlug("refunds").content} /></Route>
+      <Route path="/cookies"><LegalPage title={getLegalPageBySlug("cookies").title} content={getLegalPageBySlug("cookies").content} /></Route>
+      <Route path="/accessibility"><LegalPage title={getLegalPageBySlug("accessibility").title} content={getLegalPageBySlug("accessibility").content} /></Route>
+      <Route path="/acceptable-use"><LegalPage title={getLegalPageBySlug("acceptable-use").title} content={getLegalPageBySlug("acceptable-use").content} /></Route>
+      <Route path="/ai-disclaimer"><LegalPage title={getLegalPageBySlug("ai-disclaimer").title} content={getLegalPageBySlug("ai-disclaimer").content} /></Route>
+      <Route path="/status"><LegalPage title={getLegalPageBySlug("status").title} content={getLegalPageBySlug("status").content} /></Route>
       
       {/* Protected App Routes */}
       <Route path="/dashboard"><ProtectedAppRoute component={Dashboard} /></Route>
